@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>getdatamodel_v2</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --text: #1f2933;
+  --muted: #5d6975;
+  --border: #d9dee5;
+  --soft: #f5f7fa;
+  --code-bg: #f0f3f7;
+  --accent: #246bfe;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+}
+main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 32px 42px 56px;
+}
+h1, h2, h3, h4, h5, h6 {
+  line-height: 1.25;
+  margin: 28px 0 12px;
+  color: #111827;
+}
+h1 { font-size: 30px; margin-top: 0; }
+h2 { font-size: 24px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+h3 { font-size: 20px; }
+h4 { font-size: 17px; }
+p { margin: 10px 0; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+img { max-width: 100%; height: auto; }
+.toc {
+  background: var(--soft);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px 22px;
+  margin: 0 0 28px;
+}
+.toc h2 {
+  border: 0;
+  padding: 0;
+  margin: 0 0 10px;
+  font-size: 20px;
+}
+.toc ol { margin: 0; padding-left: 22px; }
+.toc li { margin: 4px 0; color: var(--muted); }
+.toc-level-1 { font-weight: 700; color: var(--text); margin-top: 8px; }
+.toc-level-2 { margin-left: 12px; }
+.toc-level-3 { margin-left: 24px; }
+.toc-level-4, .toc-level-5, .toc-level-6 { margin-left: 36px; }
+blockquote {
+  margin: 16px 0;
+  padding: 10px 16px;
+  border-left: 4px solid var(--accent);
+  background: var(--soft);
+  color: var(--muted);
+}
+ul, ol { padding-left: 24px; }
+li { margin: 5px 0; }
+code {
+  background: var(--code-bg);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 0.92em;
+}
+pre {
+  overflow-x: auto;
+  background: #111827;
+  color: #f8fafc;
+  border-radius: 8px;
+  padding: 16px;
+  margin: 16px 0;
+}
+pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  border-radius: 0;
+  font-size: 13px;
+}
+.table-wrap {
+  overflow-x: auto;
+  margin: 16px 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 720px;
+}
+th, td {
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  padding: 8px 10px;
+  vertical-align: top;
+}
+th:last-child, td:last-child { border-right: 0; }
+tr:last-child td { border-bottom: 0; }
+th {
+  background: var(--soft);
+  text-align: left;
+  font-weight: 700;
+}
+hr { border: 0; border-top: 1px solid var(--border); margin: 26px 0; }
+@media (max-width: 760px) {
+  main { padding: 24px 18px 40px; }
+  h1 { font-size: 25px; }
+  h2 { font-size: 21px; }
+}
+</style>
+</head>
+<body>
+<main>
+<nav class="toc"><h2>Оглавление</h2><ol><li class="toc-level-1">getdatamodel_v2</li><li class="toc-level-2">1. Поля примера</li><li class="toc-level-2">2. Request</li><li class="toc-level-3">2.1 Что означают блоки request</li><li class="toc-level-2">3. Response</li><li class="toc-level-3">3.1 Response: меры в колонках</li><li class="toc-level-3">3.2 Response: меры в строках</li><li class="toc-level-3">3.3 Что означают блоки response</li><li class="toc-level-2">4. Как frontend читает response справочно</li><li class="toc-level-3">4.1 Где брать строки, колонки и подписи</li><li class="toc-level-3">4.2 Где находится мера</li><li class="toc-level-3">4.3 Как читать значения ячеек</li><li class="toc-level-3">4.4 Типовой порядок отрисовки</li><li class="toc-level-3">4.5 Формат числа и стиль ячейки</li><li class="toc-level-3">4.6 Что не использовать как стабильный адрес данных</li><li class="toc-level-2">5. Pagination и UI-действия</li><li class="toc-level-3">5.1 Что меняется в request</li><li class="toc-level-3">5.2 Pagination</li><li class="toc-level-3">5.3 Expand/collapse</li><li class="toc-level-2">6. Conditional formatting ячеек</li><li class="toc-level-3">6.1 Что означает правило</li><li class="toc-level-3">6.2 Актуальный пример request</li><li class="toc-level-3">6.3 Как backend применяет правила</li><li class="toc-level-3">6.4 Как выглядит response</li><li class="toc-level-2">7. Backend guarantees</li><li class="toc-level-3">7.1 Общий shape response</li><li class="toc-level-3">7.2 Порядок строк, колонок и cells</li><li class="toc-level-3">7.3 Pagination и limits</li><li class="toc-level-3">7.4 Итоги и меры</li><li class="toc-level-3">7.5 Conditional formatting</li><li class="toc-level-2">8. Backend aggregation cache справочно</li><li class="toc-level-2">9. MVP и отложенные расширения</li><li class="toc-level-3">9.1 Что входит в MVP</li><li class="toc-level-3">9.2 Что откладываем</li></ol></nav>
+<h1 id="getdatamodel_v2">getdatamodel_v2</h1>
+<p>Упрощенный контракт <code>dashboard/getDataModel</code> для сводной таблицы Navigator.</p>
+<p>Главная идея <code>getdatamodel_v2</code>: frontend всегда отправляет полный <code>pivot</code> state, а backend возвращает готовую pivot-модель текущей страницы: <code>schema + axes + cells + limits</code>. Frontend не строит totals, не пересчитывает неаддитивные меры и не пересортировывает pivot сам.</p>
+<h2 id="1">1. Поля примера</h2>
+<p>Пример сводной:</p>
+<pre><code class="language-text">rows:    city -&gt; ggroup
+columns: month_ru -&gt; good -&gt; measure
+
+                                  мар / Basketball Jersey            Total мар
+city    ggroup      sales   plan   plan_fact_non_additive_metric     sales   plan   plan_fact_non_additive_metric
+------  ---------   -----   ----   -----------------------------     -----   ----   -----------------------------
++ Zagreb             203    258                            0.79       570    700                            0.81
+- Berlin              90    100                            0.90       210    240                            0.88
+  Apparel              50     60                            0.83       120    140                            0.86
+  Footwear             40     40                            1.00        90    100                            0.90
+Total                 293    358                            0.82       780    940                            0.83</code></pre>
+<p>Поля:</p>
+<div class="table-wrap"><table><thead><tr><th>Роль</th><th>field</th><th>fieldId string</th></tr></thead><tbody><tr><td>row[0]</td><td><code>city</code></td><td><code>&quot;3000015804&quot;</code></td></tr><tr><td>row[1]</td><td><code>ggroup</code></td><td><code>&quot;3000015799&quot;</code></td></tr><tr><td>column[0]</td><td><code>month_ru</code></td><td><code>&quot;3000015800&quot;</code></td></tr><tr><td>column[1]</td><td><code>good</code></td><td><code>&quot;3000015796&quot;</code></td></tr><tr><td>measure</td><td><code>sales</code></td><td><code>&quot;3000015797&quot;</code></td></tr><tr><td>measure</td><td><code>plan</code></td><td><code>&quot;3000015806&quot;</code></td></tr><tr><td>measure</td><td><code>plan_fact_non_additive_metric</code></td><td><code>&quot;3000016080&quot;</code></td></tr><tr><td>hidden CF-measure</td><td><code>sales_gt_3300</code></td><td><code>&quot;3000016090&quot;</code></td></tr><tr><td>sortOnly</td><td><code>month_num</code></td><td><code>&quot;3000015803&quot;</code></td></tr><tr><td>sortOnly</td><td><code>good_priority</code></td><td><code>&quot;3000015802&quot;</code></td></tr><tr><td>sortOnly</td><td><code>city_priority</code></td><td><code>&quot;3000015805&quot;</code></td></tr></tbody></table></div>
+<p>Правило ссылок на поля:</p>
+<pre><code class="language-text">В request:
+  fieldId = источник истины для backend;
+  field   = читаемость/debug в HAR/logs.
+
+В response:
+  backend возвращает field только как читаемое имя/debug;
+  lookup по dictionaries идет через строковый fieldId;
+  axes.*.fields содержит строковые fieldId уровней оси в правильном порядке;
+  dictionaries использует fieldId как ключ object.
+  fieldId в контракте всегда строка, поэтому frontend ищет dictionaries[fieldId].</code></pre>
+<h2 id="2-request">2. Request</h2>
+<p>Frontend отправляет один и тот же shape request для загрузки, pagination, expand/collapse, сортировок и conditional formatting. Backend не должен восстанавливать недостающие части <code>pivot</code> из сессии, cache или предыдущего request.</p>
+<pre><code class="language-jsonc">POST dashboard/getDataModel
+{
+  // id DataModel/виджета Navigator.
+  &quot;dataModelId&quot;: &quot;3000000737&quot;,
+
+  &quot;query&quot;: {
+    // Новый формат. Старый records[] не возвращается.
+    &quot;resultFormat&quot;: &quot;getdatamodel_v2&quot;,
+
+    &quot;pivot&quot;: {
+      // Row axis: city -&gt; ggroup.
+      &quot;rows&quot;: [
+        {&quot;fieldId&quot;: &quot;3000015804&quot;, &quot;field&quot;: &quot;city&quot;},
+        {&quot;fieldId&quot;: &quot;3000015799&quot;, &quot;field&quot;: &quot;ggroup&quot;}
+      ],
+
+      // Column axis: month_ru -&gt; good.
+      &quot;columns&quot;: [
+        {&quot;fieldId&quot;: &quot;3000015800&quot;, &quot;field&quot;: &quot;month_ru&quot;},
+        {&quot;fieldId&quot;: &quot;3000015796&quot;, &quot;field&quot;: &quot;good&quot;}
+      ],
+
+      // Measures.
+      // visible=true или отсутствие visible означает: мера отображается в pivot.
+      // visible=false означает: мера нужна backend-у только как hidden CF-measure,
+      // например для conditional formatting, но не должна создавать visual column/row item.
+    
+      &quot;measures&quot;: [
+        {&quot;fieldId&quot;: &quot;3000015797&quot;, &quot;field&quot;: &quot;sales&quot;, &quot;aggregateFunc&quot;: &quot;sum&quot;, &quot;visible&quot;: true},
+        {&quot;fieldId&quot;: &quot;3000015806&quot;, &quot;field&quot;: &quot;plan&quot;, &quot;aggregateFunc&quot;: &quot;sum&quot;, &quot;visible&quot;: true},
+        {
+          &quot;fieldId&quot;: &quot;3000016080&quot;,
+          &quot;field&quot;: &quot;plan_fact_non_additive_metric&quot;,
+          &quot;aggregateFunc&quot;: &quot;formula&quot;,
+          &quot;formula&quot;: &quot;SUM(sales) / NULLIF(SUM(plan), 0)&quot;,
+          &quot;nonAdditive&quot;: true,
+          &quot;visible&quot;: true
+        },
+        {
+          &quot;fieldId&quot;: &quot;3000016090&quot;,
+          &quot;field&quot;: &quot;sales_gt_3300&quot;,
+          &quot;aggregateFunc&quot;: &quot;formula&quot;,
+          &quot;formula&quot;: &quot;IF SUM([sales]) &gt; 33 THEN 1 ELSE NULL END&quot;,
+          &quot;nonAdditive&quot;: true,
+          &quot;visible&quot;: false,
+          &quot;usage&quot;: &quot;conditionalFormatting&quot;
+        }
+      ],
+
+      // Где визуально вставить служебный уровень __measure__.
+      // axis может быть &quot;columns&quot; или &quot;rows&quot;.
+      &quot;measurePlacement&quot;: {
+        // В этом примере меры находятся на column axis.
+        // Тогда __measure__ появится в response в axes.columns.fields после fieldId уровней измерений.
+        &quot;axis&quot;: &quot;columns&quot;,  
+        &quot;position&quot;: 2  // позиция 2 означает- вставить __measure__ после двух полей в списке columns
+      },
+
+      // Member sort: сортировка значений измерений.
+      // fieldId = поле, members которого сортируем.
+      // sortByFieldId = поле, по значениям которого сортируем members из fieldId.
+      // direction относится к sortByFieldId.
+      // Если sortByFieldId равен fieldId, сортируем поле fieldId по самому себе.
+      // Пример: month_ru сортируется не по тексту, а по month_num.
+      // При direction=&quot;asc&quot;:  янв(1), фев(2), мар(3).
+      // При direction=&quot;desc&quot;: мар(3), фев(2), янв(1).
+      &quot;memberSort&quot;: [
+        // здесь поле month_ru сортируется по внешнему полю month_num
+        {
+          &quot;axis&quot;: &quot;columns&quot;,
+          &quot;fieldId&quot;: &quot;3000015800&quot;,
+          &quot;field&quot;: &quot;month_ru&quot;,
+          &quot;sortByFieldId&quot;: &quot;3000015803&quot;,
+          &quot;sortByField&quot;: &quot;month_num&quot;,
+          &quot;direction&quot;: &quot;asc&quot;
+        },    
+        // здесь поле ggroup сортируется по самому себе, а не по внешнему полю
+        {
+          &quot;axis&quot;: &quot;rows&quot;,
+          &quot;fieldId&quot;: &quot;3000015799&quot;,
+          &quot;field&quot;: &quot;ggroup&quot;,
+          &quot;sortByFieldId&quot;: &quot;3000015799&quot;,
+          &quot;sortByField&quot;: &quot;ggroup&quot;,
+          &quot;direction&quot;: &quot;asc&quot;
+        }
+      ],
+
+
+      &quot;totals&quot;: {
+        &quot;rows&quot;: [
+          {&quot;level&quot;: 0, &quot;position&quot;: &quot;bottom&quot;},
+          {&quot;level&quot;: 1, &quot;position&quot;: &quot;bottom&quot;}
+        ],
+       &quot;columns&quot;: [
+          {&quot;level&quot;: 0, &quot;position&quot;: &quot;right&quot;},
+          {&quot;level&quot;: 1, &quot;position&quot;: &quot;right&quot;}
+        ]
+      },
+
+      // rowMode=&quot;tree&quot; — иерархический вид строк с expand/collapse.
+      // rowMode=&quot;flat&quot; — плоский вид строк: все row fields сразу показаны отдельными колонками, раскрытия нет.
+      &quot;rowMode&quot;: &quot;tree&quot;,
+
+      &quot;expand&quot;: {
+        &quot;openPaths&quot;: [],
+        &quot;collapsedPaths&quot;: [],
+        &quot;defaultRowLevels&quot;: 1,
+        &quot;defaultColumnLevels&quot;: 2
+      },
+      
+      // Если пагинация выключена, frontend не отправляет блок pagination.
+      // Тогда backend применяет default maxRowsTotal=100000.
+      &quot;pagination&quot;: {
+        &quot;enabled&quot;: true,
+        &quot;pageIndex&quot;: 0,
+        // Размер страницы выбирается в UI. Разрешены только 20, 50, 100, 200, 500.
+        &quot;pageSize&quot;: 500
+      },
+
+      // Optional. По умолчанию missingPolicy не отправляется, и frontend использует renderAs=&quot;&quot;.
+      // Если нужен свой placeholder для отсутствующих ячеек, frontend отправляет renderAs.
+      &quot;missingPolicy&quot;: {
+        &quot;renderAs&quot;: &quot;--&quot;
+      },
+
+      // Опционально: conditional formatting ячеек.
+      // target = какую меру красим.
+      // condition.measureFieldId = по какой мере проверяем условие.
+      // condition measure может быть visible measure или hidden CF-measure.
+      // В этом примере sales красится по диапазонам hidden CF-measure sales_gt_3300.
+      &quot;formatting&quot;: {
+        &quot;rules&quot;: [
+          {
+            &quot;target&quot;: {&quot;measureFieldId&quot;: &quot;3000015797&quot;},
+            &quot;condition&quot;: {
+              &quot;measureFieldId&quot;: &quot;3000016090&quot;,
+              &quot;operator&quot;: &quot;range&quot;,
+              &quot;gte&quot;: 0,
+              &quot;lt&quot;: 1
+            },
+            &quot;style&quot;: {&quot;backgroundColor&quot;: &quot;red&quot;}
+          },
+          {
+            &quot;target&quot;: {&quot;measureFieldId&quot;: &quot;3000015797&quot;},
+            &quot;condition&quot;: {
+              &quot;measureFieldId&quot;: &quot;3000016090&quot;,
+              &quot;operator&quot;: &quot;range&quot;,
+              &quot;gte&quot;: 1,
+              &quot;lt&quot;: 2
+            },
+            &quot;style&quot;: {&quot;backgroundColor&quot;: &quot;green&quot;}
+          },
+          {
+            &quot;target&quot;: {&quot;measureFieldId&quot;: &quot;3000015797&quot;},
+            &quot;condition&quot;: {
+              &quot;measureFieldId&quot;: &quot;3000016090&quot;,
+              &quot;operator&quot;: &quot;gte&quot;,
+              &quot;value&quot;: 2
+            },
+            &quot;style&quot;: {&quot;backgroundColor&quot;: &quot;blue&quot;}
+          }
+        ]
+      }
+    }
+  }
+}</code></pre>
+<h3 id="2-1-request">2.1 Что означают блоки request</h3>
+<div class="table-wrap"><table><thead><tr><th>Блок</th><th>Что это</th><th>Зачем нужен frontend/backend</th><th>Где используется/пример</th></tr></thead><tbody><tr><td><code>pivot.rows</code></td><td>Список полей, которые пользователь положил в строки pivot. Порядок массива задает иерархию строк. В примере <code>city -&gt; ggroup</code>: сначала группируем строки по городу, внутри города по группе товара.</td><td>Frontend берет этот список из настроек виджета и отправляет backend-у полный state pivot. Backend использует <code>fieldId</code> как основной идентификатор поля DataModel, строит row-axis, группировки, итоги по строкам и visible rows с учетом expand/collapse/sort/pagination. <code>field</code> нужен только как читаемое имя поля/debug.</td><td>Пример строки: <code>{&quot;fieldId&quot;: &quot;3000015804&quot;, &quot;field&quot;: &quot;city&quot;}</code>. <code>fieldId=&quot;3000015804&quot;</code> говорит backend-у, какое поле DataModel использовать в группировке. В response этот же <code>fieldId</code> будет использован в <code>axes.rows.fields:[&quot;3000015804&quot;,&quot;3000015799&quot;]</code> и как ключ словаря <code>dictionaries[&quot;3000015804&quot;]</code>. Если backend вернет row item <code>memberPath:[2]</code>, frontend читает его так: <code>axes.rows.fields[0]=&quot;3000015804&quot;</code>, <code>dictionaries[&quot;3000015804&quot;][2]=&quot;Berlin&quot;</code>, значит строка относится к городу Berlin.</td></tr><tr><td><code>pivot.measures</code></td><td>Список мер, которые backend должен посчитать. <code>visible:true</code> или отсутствие <code>visible</code> означает, что мера отображается в pivot. <code>visible:false</code> означает hidden measure: она считается для служебной логики, но не рисуется как колонка/строка.</td><td>Backend строит агрегаты и formula-меры. Frontend получает в response видимые меры через <code>measureCatalog</code> и <code>measureFieldId</code>: в <code>axes.columns.items[]</code>, если меры в колонках, или в <code>axes.rows.items[]</code>, если меры в строках. Hidden CF-measure нужна backend-у для conditional formatting, но ее значение не возвращается как обычная ячейка.</td><td>Пример visible-меры: <code>{&quot;fieldId&quot;:&quot;3000015797&quot;,&quot;field&quot;:&quot;sales&quot;,&quot;aggregateFunc&quot;:&quot;sum&quot;,&quot;visible&quot;:true}</code>. Пример hidden CF-measure: <code>sales_gt_3300</code> с <code>visible:false</code> и <code>usage:&quot;conditionalFormatting&quot;</code>; она может красить <code>sales</code>, но сама в pivot не отображается.</td></tr><tr><td><code>pivot.measurePlacement</code></td><td>Описание, где на оси находится служебный уровень <code>__measure__</code>: в строках или колонках, и на какой позиции.</td><td>Frontend берет это из настроек виджета, где пользователь расположил <code>Measure Names</code>. Backend по этому блоку понимает, куда вставить <code>__measure__</code> в фактические <code>axes.rows.fields</code> или <code>axes.columns.fields</code>.</td><td>Пример: <code>{&quot;axis&quot;:&quot;columns&quot;,&quot;position&quot;:2}</code> при <code>columns=[month_ru, good]</code> означает вставить <code>__measure__</code> после двух column-полей. В response будет <code>axes.columns.fields:[&quot;3000015800&quot;,&quot;3000015796&quot;,&quot;__measure__&quot;]</code>.</td></tr><tr><td><code>pivot.memberSort</code></td><td>Правила сортировки значений измерений. <code>fieldId</code> говорит, members какого поля сортируем; <code>sortByFieldId</code> говорит, по какому полю сортируем; <code>direction</code> задает направление.</td><td>Frontend передает сортировки из настроек виджета. Backend применяет их до формирования <code>axes.rows.items</code> и <code>axes.columns.items</code>, чтобы response уже пришел в правильном порядке.</td><td>Пример: <code>fieldId=&quot;3000015800&quot;</code> (<code>month_ru</code>) и <code>sortByFieldId=&quot;3000015803&quot;</code> (<code>month_num</code>) с <code>direction:&quot;asc&quot;</code> дает порядок <code>янв, фев, мар</code>. Если <code>sortByFieldId</code> равен <code>fieldId</code>, поле сортируется по самому себе, как <code>ggroup</code> по <code>ggroup</code>.</td></tr><tr><td><code>pivot.totals</code></td><td>Настройки итогов по rows/columns. <code>level</code> показывает, сколько верхних уровней выбранной оси остается в группировке total/subtotal.</td><td>Backend понимает, какие итоги надо посчитать и куда их поставить. Для rows в Power BI-like режиме итог группы кладется в subtotal-строку этой группы, а не в отдельную total-строку.</td><td>Правило: <code>level=0</code> означает grand total по всей оси, без group by по этой оси; <code>level=1</code> означает итог с группировкой по <code>fields[0]</code>; <code>level=2</code> означает итог с группировкой по <code>fields[0], fields[1]</code>. Для <code>rows=[city,ggroup]</code>: <code>level=0</code> -&gt; общий <code>Total</code>, <code>level=1</code> -&gt; значения в subtotal-строках city. Для <code>columns=[month_ru,good]</code>: <code>level=0</code> -&gt; общий <code>Total</code> справа, <code>level=1</code> -&gt; <code>Total янв</code>, <code>Total фев</code>, <code>Total мар</code>.</td></tr><tr><td><code>pivot.rowMode</code></td><td>Режим отображения row-axis: <code>tree</code> или <code>flat</code>.</td><td>Frontend явно говорит backend-у, строить иерархические строки с раскрытием или плоские строки без раскрытия. Backend по этому ключу выбирает shape <code>axes.rows.items</code>.</td><td><code>tree</code> -&gt; строки типа <code>subtotal/detail</code>, есть <code>isCollapsed</code> и используется <code>expand</code>. <code>flat</code> -&gt; все row fields показаны сразу, <code>isCollapsed</code> нет, <code>expand</code> не нужен.</td></tr><tr><td><code>pivot.expand</code></td><td>Состояние раскрытия/сворачивания row/column axis. Используется только при <code>rowMode:&quot;tree&quot;</code>.</td><td>Frontend отправляет текущий UI-state раскрытия. Backend по нему строит visible rows/columns, выбирает нужные уровни агрегации и возвращает правильные <code>axes.rows.items</code> + <code>cells.items</code>. При <code>rowMode:&quot;flat&quot;</code> блок можно не отправлять.</td><td>Пример: если <code>axes.rows.fields[0]=&quot;3000015804&quot;</code> и <code>dictionaries[&quot;3000015804&quot;][2]=&quot;Berlin&quot;</code>, то <code>collapsedPaths:[[2]]</code> означает, что Berlin свернут вручную. <code>defaultRowLevels:1</code> означает по умолчанию показывать только city.</td></tr><tr><td><code>pivot.pagination</code></td><td>Optional-блок постраничной загрузки строк. Если блока нет, это режим без пагинации.</td><td>Frontend отправляет <code>pageIndex/pageSize</code>, когда таблица работает постранично. Backend возвращает только текущую страницу <code>axes.rows.items</code> и признак <code>axes.rows.page.hasNextPage</code>.</td><td>Пример: <code>{&quot;enabled&quot;:true,&quot;pageIndex&quot;:0,&quot;pageSize&quot;:500}</code>. Разрешенные <code>pageSize</code>: <code>20</code>, <code>50</code>, <code>100</code>, <code>200</code>, <code>500</code>. Если <code>pagination</code> не отправлен, backend возвращает все visible rows до default <code>maxRowsTotal=100000</code>.</td></tr><tr><td><code>pivot.missingPolicy</code></td><td>Optional-правило, чем frontend должен отображать отсутствующие координаты в <code>cells</code>. По умолчанию блок не отправляется.</td><td>Позволяет не передавать пустые ячейки в <code>cells.items</code>. Frontend сам подставляет placeholder, если координаты нет в sparse-списке.</td><td>Пример: <code>{&quot;renderAs&quot;:&quot;--&quot;}</code>. Если для <code>[rowIndex,columnIndex]</code> нет значения в <code>cells.items</code>, frontend рисует <code>--</code>. Если <code>missingPolicy</code> не пришел, frontend использует <code>renderAs:&quot;&quot;</code>.</td></tr><tr><td><code>pivot.formatting</code></td><td>Optional-правила визуального форматирования ячеек: background/font color и похожие стили. Это не числовой формат.</td><td>Frontend отправляет правила из настроек виджета. Backend проверяет условия, в том числе по hidden CF-measures, и возвращает уже готовый результат: <code>cellFormatIndex</code> в нужных координатах и стили в <code>cells.cellFormats</code>.</td><td>Пример правила: <code>{&quot;target&quot;:{&quot;measureFieldId&quot;:&quot;3000015797&quot;},&quot;condition&quot;:{&quot;measureFieldId&quot;:&quot;3000016090&quot;,&quot;operator&quot;:&quot;range&quot;,&quot;gte&quot;:0,&quot;lt&quot;:1},&quot;style&quot;:{&quot;backgroundColor&quot;:&quot;red&quot;}}</code>. Это значит: красить ячейки меры <code>sales</code>; условие проверять по hidden measure <code>sales_gt_3300</code>; если значение <code>sales_gt_3300</code> попало в диапазон <code>[0,1)</code>, backend назначает target-ячейке <code>sales</code> стиль <code>backgroundColor:&quot;red&quot;</code>.</td></tr></tbody></table></div>
+<h2 id="3-response">3. Response</h2>
+<p>Backend возвращает не плоские <code>records[]</code>, а готовую модель pivot: каталоги, оси, ячейки, стили ячеек и ограничения response.</p>
+<h3 id="3-1-response">3.1 Response: меры в колонках</h3>
+<p>Сценарий: <code>measurePlacement.axis=&quot;columns&quot;</code>. Служебный уровень <code>__measure__</code> находится в <code>axes.columns.fields</code>.</p>
+<pre><code class="language-jsonc">{
+  &quot;data&quot;: {
+    &quot;dataModelId&quot;: &quot;3000000737&quot;,
+    // fieldCatalog в текущем контракте не нужен для отрисовки заголовков строк/колонок:
+    // frontend рисует подписи из headers внутри axes.rows.items / axes.columns.items.
+    // Этот блок оставлен для дебага и читаемости response: fieldId -&gt; понятное имя field.
+    // Вес небольшой: для 10 измерений это примерно 0.6-1.2 KB JSON.
+    &quot;fieldCatalog&quot;: [
+      {&quot;fieldId&quot;: &quot;3000015804&quot;, &quot;field&quot;: &quot;city&quot;},
+      {&quot;fieldId&quot;: &quot;3000015799&quot;, &quot;field&quot;: &quot;ggroup&quot;},
+      {&quot;fieldId&quot;: &quot;3000015800&quot;, &quot;field&quot;: &quot;month_ru&quot;},
+      {&quot;fieldId&quot;: &quot;3000015796&quot;, &quot;field&quot;: &quot;good&quot;}
+    ],
+
+    // measureCatalog не содержит числовой format.
+    // Числовой формат frontend берет из настроек виджета по measureFieldId.
+    // Conditional formatting ячейки: background/font color приходит отдельно через cells.cellFormats.
+    &quot;measureCatalog&quot;: [
+      {&quot;fieldId&quot;: &quot;3000015797&quot;, &quot;field&quot;: &quot;sales&quot;},
+      {&quot;fieldId&quot;: &quot;3000015806&quot;, &quot;field&quot;: &quot;plan&quot;},
+      {&quot;fieldId&quot;: &quot;3000016080&quot;, &quot;field&quot;: &quot;plan_fact_non_additive_metric&quot;}
+    ],
+
+    &quot;dictionaries&quot;: {
+      &quot;3000015804&quot;: [&quot;Zagreb&quot;, &quot;Durham&quot;, &quot;Berlin&quot;],
+      &quot;3000015799&quot;: [&quot;Apparel&quot;, &quot;Footwear&quot;],
+      &quot;3000015800&quot;: [&quot;мар&quot;, &quot;фев&quot;, &quot;янв&quot;],
+      &quot;3000015796&quot;: [&quot;Basketball Jersey&quot;, &quot;Running Shoes&quot;, &quot;Yoga Mat&quot;]
+    },
+
+    &quot;axes&quot;: {
+      &quot;rows&quot;: {
+        &quot;fields&quot;: [&quot;3000015804&quot;, &quot;3000015799&quot;],
+        &quot;page&quot;: {
+          // true значит backend нашел следующую страницу через pageSize + 1.
+          &quot;hasNextPage&quot;: true
+        },
+        // Порядок элементов в items = порядок строк на экране.
+        // Первое число в координате cells.items указывает на номер элемента в axes.rows.items.
+        // memberPath нужен для следующего request при expand/collapse.
+        // Пользователь кликнул + Zagreb, frontend отправляет openPaths:[[0]].
+        // Без memberPath frontend должен был бы восстанавливать путь из текста headers.
+        // kind нужен frontend-у не для поиска значения ячейки, а для UI-поведения строки.
+        // По kind frontend понимает, как рисовать строку:
+        // kind=&quot;subtotal&quot; — строка подытога группы; в tree mode это строка с +/- и итогом группы.
+        // kind=&quot;detail&quot; — нижняя строка данных без дочерних строк.
+        // isCollapsed есть только у subtotal-строк, которые можно раскрывать/сворачивать:
+        //   true  -&gt; показываем плюс, дети скрыты;
+        //   false -&gt; показываем минус, дети уже показаны ниже.
+        // Если isCollapsed отсутствует, иконку раскрытия не показываем.
+        // level показывает глубину строки в row axis: level=1 это city, level=2 это city + ggroup.
+        // Пример:
+        // + Zagreb      свернут   level=1 kind=subtotal  isCollapsed=true
+        // - Berlin      раскрыт   level=1 kind=subtotal  isCollapsed=false
+        //   Apparel               level=2 kind=detail
+        //   Footwear              level=2 kind=detail
+        &quot;items&quot;: [
+          {&quot;memberPath&quot;: [0], &quot;kind&quot;: &quot;subtotal&quot;, &quot;isCollapsed&quot;: true, &quot;level&quot;: 1, &quot;headers&quot;: [&quot;Zagreb&quot;, null]},
+          {&quot;memberPath&quot;: [1], &quot;kind&quot;: &quot;subtotal&quot;, &quot;isCollapsed&quot;: true, &quot;level&quot;: 1, &quot;headers&quot;: [&quot;Durham&quot;, null]},
+
+          // Пример раскрытого Berlin: parent/subtotal row + дочерние detail-строки.
+          // Отдельной total-строки нет: сама строка Berlin содержит итог по Berlin.
+          {&quot;memberPath&quot;: [2], &quot;kind&quot;: &quot;subtotal&quot;, &quot;isCollapsed&quot;: false, &quot;level&quot;: 1, &quot;headers&quot;: [&quot;Berlin&quot;, null]},
+          {&quot;memberPath&quot;: [2, 0], &quot;kind&quot;: &quot;detail&quot;, &quot;level&quot;: 2, &quot;headers&quot;: [&quot;Berlin&quot;, &quot;Apparel&quot;]},
+          {&quot;memberPath&quot;: [2, 1], &quot;kind&quot;: &quot;detail&quot;, &quot;level&quot;: 2, &quot;headers&quot;: [&quot;Berlin&quot;, &quot;Footwear&quot;]}
+        ],
+        &quot;totalRows&quot;: {
+          &quot;position&quot;: &quot;bottom&quot;,
+          // В этом сценарии measurePlacement.axis=&quot;columns&quot;, поэтому здесь одна строка grand total: Total.
+          &quot;items&quot;: [
+            {&quot;kind&quot;: &quot;grandTotal&quot;, &quot;level&quot;: 0, &quot;headers&quot;: [&quot;Total&quot;, null]}
+          ]
+        }
+      },
+
+      &quot;columns&quot;: {
+       &quot;fields&quot;: [&quot;3000015800&quot;, &quot;3000015796&quot;, &quot;__measure__&quot;],
+        &quot;items&quot;: [
+          // Ниже сокращенный пример columns.items.
+          // Порядок элементов в массиве = порядок колонок в таблице.
+          // Второе число в координате cells.items указывает на номер элемента в axes.columns.items.
+          // headers frontend просто рисует как заголовок колонки.
+          // measureFieldId говорит, какая мера лежит в колонке.
+          // kind нужен frontend-у, чтобы отличить обычную колонку от subtotal/grandTotal колонки.
+          // level нужен для итоговых колонок:
+          //   level=1 -&gt; subtotal по первому column field, например Total мар внутри month_ru=мар;
+          //   level=0 -&gt; grand total по всем column fields.
+          // memberPath в текущем MVP не нужен для отрисовки колонок.
+          // Он понадобится, если появится expand/collapse по колонкам.
+          // axes.columns.items[0]
+          {&quot;memberPath&quot;: [0, 0], &quot;kind&quot;: &quot;detail&quot;, &quot;measureFieldId&quot;: &quot;3000015797&quot;, &quot;headers&quot;: [&quot;мар&quot;, &quot;Basketball Jersey&quot;, &quot;sales&quot;]},
+          // axes.columns.items[1]
+          {&quot;memberPath&quot;: [0, 0], &quot;kind&quot;: &quot;detail&quot;, &quot;measureFieldId&quot;: &quot;3000015806&quot;, &quot;headers&quot;: [&quot;мар&quot;, &quot;Basketball Jersey&quot;, &quot;plan&quot;]},
+          // axes.columns.items[2]
+          {&quot;memberPath&quot;: [0, 0], &quot;kind&quot;: &quot;detail&quot;, &quot;measureFieldId&quot;: &quot;3000016080&quot;, &quot;headers&quot;: [&quot;мар&quot;, &quot;Basketball Jersey&quot;, &quot;plan_fact_non_additive_metric&quot;]},
+
+          // axes.columns.items[3]..[8] пропущены в этом сокращенном примере.
+
+          // axes.columns.items[9]
+          {&quot;memberPath&quot;: [0], &quot;kind&quot;: &quot;subtotal&quot;, &quot;level&quot;: 1, &quot;measureFieldId&quot;: &quot;3000015797&quot;, &quot;headers&quot;: [&quot;мар&quot;, &quot;Total мар&quot;, &quot;sales&quot;]},
+          // axes.columns.items[10]
+          {&quot;memberPath&quot;: [0], &quot;kind&quot;: &quot;subtotal&quot;, &quot;level&quot;: 1, &quot;measureFieldId&quot;: &quot;3000015806&quot;, &quot;headers&quot;: [&quot;мар&quot;, &quot;Total мар&quot;, &quot;plan&quot;]},
+          // axes.columns.items[11]
+          {&quot;memberPath&quot;: [0], &quot;kind&quot;: &quot;subtotal&quot;, &quot;level&quot;: 1, &quot;measureFieldId&quot;: &quot;3000016080&quot;, &quot;headers&quot;: [&quot;мар&quot;, &quot;Total мар&quot;, &quot;plan_fact_non_additive_metric&quot;]},
+
+          // axes.columns.items[12]..[35] пропущены в этом сокращенном примере.
+
+          // axes.columns.items[36]
+          {&quot;memberPath&quot;: [], &quot;kind&quot;: &quot;grandTotal&quot;, &quot;level&quot;: 0, &quot;measureFieldId&quot;: &quot;3000015797&quot;, &quot;headers&quot;: [&quot;Total&quot;, null, &quot;sales&quot;]},
+          // axes.columns.items[37]
+          {&quot;memberPath&quot;: [], &quot;kind&quot;: &quot;grandTotal&quot;, &quot;level&quot;: 0, &quot;measureFieldId&quot;: &quot;3000015806&quot;, &quot;headers&quot;: [&quot;Total&quot;, null, &quot;plan&quot;]},
+          // axes.columns.items[38]
+          {&quot;memberPath&quot;: [], &quot;kind&quot;: &quot;grandTotal&quot;, &quot;level&quot;: 0, &quot;measureFieldId&quot;: &quot;3000016080&quot;, &quot;headers&quot;: [&quot;Total&quot;, null, &quot;plan_fact_non_additive_metric&quot;]}
+        ]
+      }
+    },
+
+    &quot;cells&quot;: {
+      &quot;encoding&quot;: &quot;coordinateList&quot;,
+      // Числовой формат frontend берет из настроек виджета по measureFieldId колонки.
+      // cellFormatIndex касается только визуального стиля ячейки: background/font/etc.
+      // Если у ячейки нет cellFormatIndex, frontend применяет стандартный стиль таблицы.
+      &quot;valueFormat&quot;: &quot;rowIndex,columnIndex,value,cellFormatIndex?&quot;,
+      &quot;totalRowValueFormat&quot;: &quot;totalRowIndex,columnIndex,value,cellFormatIndex?&quot;,
+      // Типы слотов tuple:
+      // rowIndex / totalRowIndex / columnIndex / cellFormatIndex = integer.
+      // value = JSON number. В TypeScript это number, в Swift это Double.
+      // Lookup строится только по первым двум слотам: rowIndex:columnIndex или totalRowIndex:columnIndex.
+      &quot;cellFormats&quot;: [
+        {&quot;backgroundColor&quot;: &quot;red&quot;},
+        {&quot;backgroundColor&quot;: &quot;green&quot;},
+        {&quot;backgroundColor&quot;: &quot;blue&quot;}
+      ],
+      // items = обычные ячейки.
+      // [0, 9, 83, 1] означает:
+      //   0  -&gt; номер строки в axes.rows.items;
+      //   9  -&gt; номер колонки в axes.columns.items;
+      //   83 -&gt; значение ячейки;
+      //   1  -&gt; optional индекс визуального стиля: cells.cellFormats[1].
+      // Если четвертого элемента нет, ячейка рисуется стандартным стилем.
+      &quot;items&quot;: [
+        [0, 9, 83, 1],
+        [0, 10, 108],
+        [0, 11, 0.7685185185]
+      ],
+      &quot;totalRowItems&quot;: [
+        [0, 36, 10318, 2],
+        [0, 37, 12381],
+        [0, 38, 0.8333737178]
+      ]
+    },
+
+    &quot;missingPolicy&quot;: {&quot;renderAs&quot;: &quot;--&quot;},
+
+    // limits находится в основном response на уровне data, рядом с missingPolicy.
+    // Обычный случай: данные не обрезаны, тогда блока limits нет.
+    // Если query.pivot.pagination отсутствует и visible rows больше default maxRowsTotal=100000,
+    // backend возвращает:
+    // &quot;limits&quot;: {
+    //   &quot;truncated&quot;: true,
+    //   &quot;reason&quot;: &quot;too_many_visible_rows&quot;,
+    //   &quot;maxRowsTotal&quot;: 100000
+    // }
+  }
+}</code></pre>
+<h3 id="3-2-response">3.2 Response: меры в строках</h3>
+<p>Сценарий: <code>measurePlacement.axis=&quot;rows&quot;</code>. Служебный уровень <code>__measure__</code> находится в <code>axes.rows.fields</code>, а в <code>axes.columns.fields</code> его нет.</p>
+<pre><code class="language-jsonc">{
+  &quot;data&quot;: {
+    &quot;dataModelId&quot;: &quot;3000000737&quot;,
+    // fieldCatalog в текущем контракте не нужен для отрисовки заголовков строк/колонок:
+    // frontend рисует подписи из headers внутри axes.rows.items / axes.columns.items.
+    // Этот блок оставлен для дебага и читаемости response: fieldId -&gt; понятное имя field.
+    // Вес небольшой: для 10 измерений это примерно 0.6-1.2 KB JSON.
+    &quot;fieldCatalog&quot;: [
+      {&quot;fieldId&quot;: &quot;3000015804&quot;, &quot;field&quot;: &quot;city&quot;},
+      {&quot;fieldId&quot;: &quot;3000015799&quot;, &quot;field&quot;: &quot;ggroup&quot;},
+      {&quot;fieldId&quot;: &quot;3000015800&quot;, &quot;field&quot;: &quot;month_ru&quot;},
+      {&quot;fieldId&quot;: &quot;3000015796&quot;, &quot;field&quot;: &quot;good&quot;}
+    ],
+
+    &quot;measureCatalog&quot;: [
+      {&quot;fieldId&quot;: &quot;3000015797&quot;, &quot;field&quot;: &quot;sales&quot;},
+      {&quot;fieldId&quot;: &quot;3000015806&quot;, &quot;field&quot;: &quot;plan&quot;},
+      {&quot;fieldId&quot;: &quot;3000016080&quot;, &quot;field&quot;: &quot;plan_fact_non_additive_metric&quot;}
+    ],
+
+    &quot;dictionaries&quot;: {
+      &quot;3000015804&quot;: [&quot;Zagreb&quot;, &quot;Durham&quot;, &quot;Berlin&quot;],
+      &quot;3000015799&quot;: [&quot;Apparel&quot;, &quot;Footwear&quot;],
+      &quot;3000015800&quot;: [&quot;мар&quot;, &quot;фев&quot;, &quot;янв&quot;],
+      &quot;3000015796&quot;: [&quot;Basketball Jersey&quot;, &quot;Running Shoes&quot;, &quot;Yoga Mat&quot;]
+    },
+
+    &quot;axes&quot;: {
+      &quot;rows&quot;: {
+        &quot;fields&quot;: [&quot;3000015804&quot;, &quot;3000015799&quot;, &quot;__measure__&quot;],
+        &quot;page&quot;: {
+          &quot;hasNextPage&quot;: true
+        },
+        // Порядок items = порядок строк на экране.
+        // В этом режиме одна строка = реальные row-измерения + конкретная мера.
+        // memberPath содержит только реальные row-измерения: city и ggroup.
+        // __measure__ не входит в memberPath; конкретная мера лежит в measureFieldId.
+        // Пример A: city раскрыт до ggroup, поэтому строки идут как city + ggroup + measure.
+        &quot;items&quot;: [
+          {&quot;memberPath&quot;: [2, 0], &quot;kind&quot;: &quot;detail&quot;, &quot;level&quot;: 2, &quot;measureFieldId&quot;: &quot;3000015797&quot;, &quot;headers&quot;: [&quot;Berlin&quot;, &quot;Apparel&quot;, &quot;sales&quot;]},
+          {&quot;memberPath&quot;: [2, 0], &quot;kind&quot;: &quot;detail&quot;, &quot;level&quot;: 2, &quot;measureFieldId&quot;: &quot;3000015806&quot;, &quot;headers&quot;: [&quot;Berlin&quot;, &quot;Apparel&quot;, &quot;plan&quot;]},
+          {&quot;memberPath&quot;: [2, 0], &quot;kind&quot;: &quot;detail&quot;, &quot;level&quot;: 2, &quot;measureFieldId&quot;: &quot;3000016080&quot;, &quot;headers&quot;: [&quot;Berlin&quot;, &quot;Apparel&quot;, &quot;plan_fact_non_additive_metric&quot;]},
+
+          {&quot;memberPath&quot;: [2, 1], &quot;kind&quot;: &quot;detail&quot;, &quot;level&quot;: 2, &quot;measureFieldId&quot;: &quot;3000015797&quot;, &quot;headers&quot;: [&quot;Berlin&quot;, &quot;Footwear&quot;, &quot;sales&quot;]},
+          {&quot;memberPath&quot;: [2, 1], &quot;kind&quot;: &quot;detail&quot;, &quot;level&quot;: 2, &quot;measureFieldId&quot;: &quot;3000015806&quot;, &quot;headers&quot;: [&quot;Berlin&quot;, &quot;Footwear&quot;, &quot;plan&quot;]},
+          {&quot;memberPath&quot;: [2, 1], &quot;kind&quot;: &quot;detail&quot;, &quot;level&quot;: 2, &quot;measureFieldId&quot;: &quot;3000016080&quot;, &quot;headers&quot;: [&quot;Berlin&quot;, &quot;Footwear&quot;, &quot;plan_fact_non_additive_metric&quot;]}
+        ],
+
+        // Пример B: city свернут, ggroup не детализируется.
+        // У каждого city идут строки по мерам, агрегированные по всем ggroup внутри этого city.
+        // memberPath содержит только city, поэтому level=1.
+        // Эти строки можно вернуть вместо items выше, если в текущем response city-level свернут.
+        // &quot;items&quot;: [
+        //   {&quot;memberPath&quot;: [2], &quot;kind&quot;: &quot;subtotal&quot;, &quot;isCollapsed&quot;: true, &quot;level&quot;: 1, &quot;measureFieldId&quot;: &quot;3000015797&quot;, &quot;headers&quot;: [&quot;Berlin&quot;, null, &quot;sales&quot;]},
+        //   {&quot;memberPath&quot;: [2], &quot;kind&quot;: &quot;subtotal&quot;, &quot;level&quot;: 1, &quot;measureFieldId&quot;: &quot;3000015806&quot;, &quot;headers&quot;: [&quot;Berlin&quot;, null, &quot;plan&quot;]},
+        //   {&quot;memberPath&quot;: [2], &quot;kind&quot;: &quot;subtotal&quot;, &quot;level&quot;: 1, &quot;measureFieldId&quot;: &quot;3000016080&quot;, &quot;headers&quot;: [&quot;Berlin&quot;, null, &quot;plan_fact_non_additive_metric&quot;]}
+        // ],
+        &quot;totalRows&quot;: {
+          &quot;position&quot;: &quot;bottom&quot;,
+          // В этом сценарии measurePlacement.axis=&quot;rows&quot;, поэтому total rows столько же, сколько видимых мер.
+          &quot;items&quot;: [
+            {&quot;kind&quot;: &quot;grandTotal&quot;, &quot;level&quot;: 0, &quot;measureFieldId&quot;: &quot;3000015797&quot;, &quot;headers&quot;: [&quot;Total&quot;, null, &quot;sales&quot;]},
+            {&quot;kind&quot;: &quot;grandTotal&quot;, &quot;level&quot;: 0, &quot;measureFieldId&quot;: &quot;3000015806&quot;, &quot;headers&quot;: [&quot;Total&quot;, null, &quot;plan&quot;]},
+            {&quot;kind&quot;: &quot;grandTotal&quot;, &quot;level&quot;: 0, &quot;measureFieldId&quot;: &quot;3000016080&quot;, &quot;headers&quot;: [&quot;Total&quot;, null, &quot;plan_fact_non_additive_metric&quot;]}
+          ]
+        }
+      },
+
+      &quot;columns&quot;: {
+        &quot;fields&quot;: [&quot;3000015800&quot;, &quot;3000015796&quot;],
+        &quot;items&quot;: [
+          // В колонках больше нет measureFieldId, потому что мера находится в rows.items[].measureFieldId.
+          {&quot;memberPath&quot;: [0, 0], &quot;kind&quot;: &quot;detail&quot;, &quot;headers&quot;: [&quot;мар&quot;, &quot;Basketball Jersey&quot;]},
+          {&quot;memberPath&quot;: [0, 1], &quot;kind&quot;: &quot;detail&quot;, &quot;headers&quot;: [&quot;мар&quot;, &quot;Running Shoes&quot;]},
+          {&quot;memberPath&quot;: [0, 2], &quot;kind&quot;: &quot;detail&quot;, &quot;headers&quot;: [&quot;мар&quot;, &quot;Yoga Mat&quot;]},
+          {&quot;memberPath&quot;: [0], &quot;kind&quot;: &quot;subtotal&quot;, &quot;level&quot;: 1, &quot;headers&quot;: [&quot;мар&quot;, &quot;Total мар&quot;]},
+
+          // columns.items[4]..[11] пропущены в этом сокращенном примере.
+
+          {&quot;memberPath&quot;: [], &quot;kind&quot;: &quot;grandTotal&quot;, &quot;level&quot;: 0, &quot;headers&quot;: [&quot;Total&quot;, null]}
+        ]
+      }
+    },
+
+    &quot;cells&quot;: {
+      &quot;encoding&quot;: &quot;coordinateList&quot;,
+      // Числовой формат frontend берет из настроек виджета по measureFieldId строки.
+      &quot;valueFormat&quot;: &quot;rowIndex,columnIndex,value,cellFormatIndex?&quot;,
+      &quot;totalRowValueFormat&quot;: &quot;totalRowIndex,columnIndex,value,cellFormatIndex?&quot;,
+      // Типы слотов tuple:
+      // rowIndex / totalRowIndex / columnIndex / cellFormatIndex = integer.
+      // value = JSON number. В TypeScript это number, в Swift это Double.
+      // Lookup строится только по первым двум слотам: rowIndex:columnIndex или totalRowIndex:columnIndex.
+      &quot;cellFormats&quot;: [
+        {&quot;backgroundColor&quot;: &quot;red&quot;},
+        {&quot;backgroundColor&quot;: &quot;green&quot;},
+        {&quot;backgroundColor&quot;: &quot;blue&quot;}
+      ],
+      &quot;items&quot;: [
+        [0, 0, 146, 0],
+        [1, 0, 189],
+        [2, 0, 0.77],
+        [3, 0, 84, 1],
+        [4, 0, 132],
+        [5, 0, 0.64]
+      ],
+      &quot;totalRowItems&quot;: [
+        [0, 0, 1008, 2],
+        [1, 0, 1153],
+        [2, 0, 0.87]
+      ]
+    },
+
+    &quot;missingPolicy&quot;: {&quot;renderAs&quot;: &quot;--&quot;}
+  }
+}</code></pre>
+<p>Главное отличие от <code>3.1</code>: при мерах в строках <code>measureFieldId</code> находится в <code>axes.rows.items[]</code> и <code>axes.rows.totalRows.items[]</code>. В <code>axes.columns.items[]</code> меры нет.</p>
+<h3 id="3-3-response">3.3 Что означают блоки response</h3>
+<div class="table-wrap"><table><thead><tr><th>Блок</th><th>Что это</th><th>Зачем нужен frontend/backend</th><th>Где используется / пример</th></tr></thead><tbody><tr><td><code>data.dataModelId</code></td><td>id модели/виджета, для которого построен response.</td><td>Нужен для диагностики: frontend/backend могут проверить, что ответ относится к нужному request.</td><td>Логи, HAR, отладка кеша и ошибок.</td></tr><tr><td><code>fieldCatalog</code></td><td>Легкий справочник измерений: <code>fieldId -&gt; field</code>.</td><td>Для отрисовки заголовков не нужен: frontend берет тексты из <code>headers</code>. Блок нужен для читаемости response и дебага.</td><td><code>{&quot;fieldId&quot;:&quot;3000015804&quot;,&quot;field&quot;:&quot;city&quot;}</code> означает: <code>3000015804</code> это поле <code>city</code>.</td></tr><tr><td><code>measureCatalog</code></td><td>Легкий справочник видимых мер: <code>measureFieldId -&gt; field</code>.</td><td>Для вычислений frontend-у не нужен. Помогает читать response и понять, что <code>measureFieldId:&quot;3000015797&quot;</code> это <code>sales</code>. Формулы, агрегаты и числовые форматы сюда не кладем.</td><td>Если меры в колонках, <code>measureFieldId</code> лежит в <code>axes.columns.items[]</code>. Если меры в строках, <code>measureFieldId</code> лежит в <code>axes.rows.items[]</code>.</td></tr><tr><td><code>dictionaries</code></td><td>Словари значений измерений. Ключ словаря = строковый <code>fieldId</code>.</td><td>Нужны, чтобы <code>memberPath</code> хранил короткие индексы, а не повторял строки <code>Berlin</code>, <code>Footwear</code> и т.д.</td><td><code>dictionaries[&quot;3000015804&quot;][2] = &quot;Berlin&quot;</code>.</td></tr><tr><td><code>axes</code></td><td>Описание строк и колонок таблицы без значений ячеек.</td><td>Backend возвращает уже готовый порядок строк и колонок. Frontend не пересортировывает их сам, а рисует в этом порядке.</td><td>Внутри лежат <code>axes.rows</code> и <code>axes.columns</code>.</td></tr><tr><td><code>axes.rows.fields</code></td><td>Порядок полей в row axis. Если меры находятся в строках, здесь также есть <code>__measure__</code>.</td><td>Нужен, чтобы понимать структуру row header и как читать <code>memberPath</code>. <code>__measure__</code> не входит в <code>memberPath</code>, мера лежит отдельно в <code>measureFieldId</code>.</td><td><code>[&quot;3000015804&quot;,&quot;3000015799&quot;]</code> значит <code>city -&gt; ggroup</code>; <code>[&quot;3000015804&quot;,&quot;3000015799&quot;,&quot;__measure__&quot;]</code> значит <code>city -&gt; ggroup -&gt; Measure Names</code>.</td></tr><tr><td><code>axes.rows.page.hasNextPage</code></td><td>Признак, есть ли следующая страница строк.</td><td>Нужен только при включенной пагинации строк.</td><td><code>hasNextPage:true</code> -&gt; frontend может запросить следующую страницу.</td></tr><tr><td><code>axes.rows.items</code></td><td>Массив обычных строк текущего response в порядке отрисовки.</td><td>Frontend рисует строки сверху вниз ровно в порядке массива. Первое число в <code>cells.items</code> = позиция строки в этом массиве.</td><td><code>[2,0,90]</code> значит: взять <code>axes.rows.items[2]</code>, <code>axes.columns.items[0]</code>, нарисовать значение <code>90</code>.</td></tr><tr><td><code>axes.rows.items[].headers</code></td><td>Готовые подписи строки.</td><td>Frontend просто рисует эти тексты в row header, без восстановления через словари.</td><td>Меры в колонках: <code>[&quot;Berlin&quot;,&quot;Footwear&quot;]</code>. Меры в строках: <code>[&quot;Berlin&quot;,&quot;Footwear&quot;,&quot;sales&quot;]</code>.</td></tr><tr><td><code>axes.rows.items[].memberPath</code></td><td>Машинный путь строки по реальным row-измерениям.</td><td>В <code>rowMode:&quot;tree&quot;</code> нужен для следующего expand/collapse request. В <code>rowMode:&quot;flat&quot;</code> раскрытия нет, но путь остается техническим адресом строки по измерениям.</td><td>Для <code>city -&gt; ggroup</code>: <code>[2,1]</code> означает <code>Berlin / Footwear</code>. Клик по <code>+ Zagreb</code> отправляет <code>openPaths:[[0]]</code>.</td></tr><tr><td><code>axes.rows.items[].kind</code></td><td>Тип строки внутри <code>axes.rows.items</code>.</td><td>Нужен фронту для оформления строки и логики раскрытия: обычная строка, строка подытога или итоговая строка отличаются визуально и поведением.</td><td><code>detail</code> -&gt; обычная строка. <code>subtotal</code> -&gt; строка подытога, например город в tree mode. <code>grandTotal</code> обычно лежит в <code>axes.rows.totalRows.items</code>.</td></tr><tr><td><code>axes.rows.items[].isCollapsed</code></td><td>Состояние раскрытия строки <code>kind:&quot;subtotal&quot;</code> в <code>rowMode:&quot;tree&quot;</code>.</td><td><code>true</code> -&gt; показать плюс, дочерних строк ниже нет. <code>false</code> -&gt; показать минус, дочерние строки уже пришли ниже в <code>items</code>. Если ключа нет, плюс/минус не показываем.</td><td><code>{&quot;kind&quot;:&quot;subtotal&quot;,&quot;isCollapsed&quot;:true}</code> -&gt; свернутый город.</td></tr><tr><td><code>axes.rows.items[].level</code></td><td>Глубина строки по реальным row-измерениям.</td><td>Нужен для визуальной иерархии row header. Сам по себе не определяет тип строки, поэтому рядом нужен <code>kind</code>. <code>__measure__</code> не увеличивает <code>level</code>.</td><td><code>Berlin</code> -&gt; <code>level=1</code>; <code>Berlin / Apparel</code> -&gt; <code>level=2</code>; строка <code>Berlin / Apparel / sales</code> тоже <code>level=2</code>.</td></tr><tr><td><code>axes.rows.items[].measureFieldId</code></td><td>Какая мера находится в этой строке.</td><td>Используется только когда <code>measurePlacement.axis=&quot;rows&quot;</code>. Тогда мера не в колонке, а в row item.</td><td><code>headers:[&quot;Berlin&quot;,&quot;Apparel&quot;,&quot;sales&quot;]</code> + <code>measureFieldId:&quot;3000015797&quot;</code>.</td></tr><tr><td><code>axes.rows.totalRows</code></td><td>Отдельный блок закрепленных итоговых строк.</td><td>Итоговые строки не входят в <code>axes.rows.items</code>, поэтому их значения лежат отдельно в <code>cells.totalRowItems</code>.</td><td>Если меры в колонках, обычно одна строка <code>Total</code>. Если меры в строках, total rows будет по одной строке на видимую меру.</td></tr><tr><td><code>axes.rows.totalRows.position</code></td><td>Где рисовать итоговые строки.</td><td>Frontend не вычисляет расположение сам.</td><td><code>position:&quot;bottom&quot;</code> -&gt; закрепленные итоги снизу.</td></tr><tr><td><code>axes.rows.totalRows.items</code></td><td>Описание итоговых строк.</td><td><code>totalRowIndex</code> из <code>cells.totalRowItems</code> указывает на позицию в этом массиве.</td><td><code>[0,36,10318]</code> значит: первая строка из <code>totalRows.items</code>, колонка <code>36</code>, значение <code>10318</code>.</td></tr><tr><td><code>axes.columns.fields</code></td><td>Порядок полей в column axis. Если меры находятся в колонках, здесь также есть <code>__measure__</code>.</td><td>Нужен, чтобы понимать структуру column header.</td><td>Меры в колонках: <code>[&quot;3000015800&quot;,&quot;3000015796&quot;,&quot;__measure__&quot;]</code> = <code>month_ru -&gt; good -&gt; Measure Names</code>. Меры в строках: <code>[&quot;3000015800&quot;,&quot;3000015796&quot;]</code>.</td></tr><tr><td><code>axes.columns.items</code></td><td>Массив конечных колонок в порядке отрисовки.</td><td>Frontend рисует колонки слева направо ровно в порядке массива. Второе число в <code>cells.items</code> = позиция колонки в этом массиве.</td><td><code>[0,9,83]</code> значит: строка <code>0</code>, <code>axes.columns.items[9]</code>, значение <code>83</code>.</td></tr><tr><td><code>axes.columns.items[].headers</code></td><td>Готовые подписи колонки.</td><td>Frontend просто рисует эти тексты в column header.</td><td>Меры в колонках: <code>[&quot;мар&quot;,&quot;Basketball Jersey&quot;,&quot;sales&quot;]</code>. Меры в строках: <code>[&quot;мар&quot;,&quot;Basketball Jersey&quot;]</code>.</td></tr><tr><td><code>axes.columns.items[].measureFieldId</code></td><td>Какая мера находится в этой колонке.</td><td>Используется только когда <code>measurePlacement.axis=&quot;columns&quot;</code>. Нужен frontend-у, чтобы понять, какая мера отображается в колонке, применить числовой формат из настроек виджета и связать колонку с <code>measureCatalog</code> для читаемости.</td><td><code>measureFieldId:&quot;3000015797&quot;</code> -&gt; колонка относится к <code>sales</code>. Если меры в строках, этого ключа в column item нет.</td></tr><tr><td><code>axes.columns.items[].kind</code></td><td>Тип колонки.</td><td>Нужен, чтобы отличать обычную колонку от subtotal/grand total колонки и по-разному оформить заголовок.</td><td><code>detail</code> -&gt; обычная колонка; <code>subtotal</code> -&gt; колонка подытога; <code>grandTotal</code> -&gt; общий итог по колонкам.</td></tr><tr><td><code>axes.columns.items[].level</code></td><td>Уровень subtotal/grand total колонки.</td><td>Нужен только для итоговых колонок, чтобы понимать, на каком уровне построен итог.</td><td><code>level=1</code> для итога по месяцу, <code>level=0</code> для общего итога. У обычной <code>detail</code> колонки может отсутствовать.</td></tr><tr><td><code>axes.columns.items[].memberPath</code></td><td>Машинный путь колонки по реальным column-измерениям.</td><td>В текущем MVP не нужен для отрисовки колонок. Оставлен на случай будущего expand/collapse по колонкам и для технической адресации.</td><td>Для <code>month_ru -&gt; good</code>: <code>[0,0]</code> означает <code>мар / Basketball Jersey</code>.</td></tr><tr><td><code>cells</code></td><td>Блок значений ячеек и визуальных стилей.</td><td>Отделяет каркас таблицы (<code>axes</code>) от значений. Это сокращает response: пустые ячейки не передаются.</td><td>Внутри <code>items</code>, <code>totalRowItems</code>, <code>cellFormats</code>.</td></tr><tr><td><code>cells.items</code></td><td>Значения обычных ячеек. Формат: <code>[rowIndex,columnIndex,value,cellFormatIndex?]</code>.</td><td>Frontend строит lookup по первым двум числам: <code>rowIndex:columnIndex</code>. <code>value</code> рисуется в найденной строке и колонке.</td><td><code>[0,9,83,1]</code>: строка <code>axes.rows.items[0]</code>, колонка <code>axes.columns.items[9]</code>, значение <code>83</code>, стиль <code>cellFormats[1]</code>.</td></tr><tr><td><code>cells.totalRowItems</code></td><td>Значения ячеек для <code>axes.rows.totalRows.items</code>. Формат: <code>[totalRowIndex,columnIndex,value,cellFormatIndex?]</code>.</td><td>Нужен отдельно, потому что total rows не входят в <code>axes.rows.items</code> и не занимают обычный <code>rowIndex</code>.</td><td><code>[0,36,10318,2]</code>: первая total row, колонка <code>36</code>, значение <code>10318</code>, стиль <code>cellFormats[2]</code>.</td></tr><tr><td><code>cells.cellFormats</code></td><td>Массив визуальных стилей ячеек.</td><td>Позволяет не повторять один и тот же стиль в каждой ячейке. Это только визуальный стиль, не числовой формат.</td><td><code>cellFormatIndex=1</code> означает применить <code>cells.cellFormats[1]</code>.</td></tr><tr><td><code>missingPolicy</code></td><td>Что рисовать, если координаты ячейки нет в <code>cells.items</code> или <code>cells.totalRowItems</code>.</td><td>Позволяет не передавать пустые/null ячейки.</td><td>Если <code>renderAs:&quot;--&quot;</code>, frontend рисует <code>--</code>. Если блока нет, frontend использует <code>&quot;&quot;</code>.</td></tr><tr><td><code>limits</code></td><td>Optional-блок об усечении результата. В обычном случае блока нет.</td><td>Нужен только если backend обрезал результат, например без пагинации и при превышении <code>maxRowsTotal</code>.</td><td><code>truncated:true</code> -&gt; frontend может показать предупреждение, что показаны не все строки.</td></tr></tbody></table></div>
+<h2 id="4-frontend-response">4. Как frontend читает response справочно</h2>
+<p>Этот раздел не задает обязательную внутреннюю реализацию frontend. Он описывает простой порядок чтения response, чтобы из <code>axes</code> и <code>cells</code> получить таблицу.</p>
+<p>Главный принцип: backend уже вернул готовую модель pivot. Frontend не строит pivot заново из плоских records, а рисует строки и колонки в том порядке, в котором они пришли в response.</p>
+<h3 id="4-1">4.1 Где брать строки, колонки и подписи</h3>
+<div class="table-wrap"><table><thead><tr><th>Что нужно нарисовать</th><th>Откуда брать</th></tr></thead><tbody><tr><td>Порядок обычных строк</td><td><code>axes.rows.items</code></td></tr><tr><td>Порядок итоговых строк</td><td><code>axes.rows.totalRows.items</code></td></tr><tr><td>Порядок колонок</td><td><code>axes.columns.items</code></td></tr><tr><td>Подписи строк</td><td><code>axes.rows.items[].headers</code> / <code>axes.rows.totalRows.items[].headers</code></td></tr><tr><td>Подписи колонок</td><td><code>axes.columns.items[].headers</code></td></tr></tbody></table></div>
+<p><code>headers</code> уже содержит готовый текст для UI. Frontend не должен собирать подписи из <code>dictionaries</code> для обычной отрисовки.</p>
+<p><code>dictionaries</code> и <code>memberPath</code> нужны не для текста заголовков, а для технических действий: expand/collapse, отладка, будущие расширения.</p>
+<h3 id="4-2">4.2 Где находится мера</h3>
+<p>Мера находится на той оси, где в <code>fields</code> стоит служебный уровень <code>__measure__</code>.</p>
+<p>Если меры в колонках:</p>
+<pre><code class="language-jsonc">&quot;axes&quot;: {
+  &quot;rows&quot;: {&quot;fields&quot;: [&quot;3000015804&quot;, &quot;3000015799&quot;]},
+  &quot;columns&quot;: {&quot;fields&quot;: [&quot;3000015800&quot;, &quot;3000015796&quot;, &quot;__measure__&quot;]}
+}</code></pre>
+<p>Тогда конкретная мера лежит в <code>axes.columns.items[].measureFieldId</code>.</p>
+<p>Если меры в строках:</p>
+<pre><code class="language-jsonc">&quot;axes&quot;: {
+  &quot;rows&quot;: {&quot;fields&quot;: [&quot;3000015804&quot;, &quot;3000015799&quot;, &quot;__measure__&quot;]},
+  &quot;columns&quot;: {&quot;fields&quot;: [&quot;3000015800&quot;, &quot;3000015796&quot;]}
+}</code></pre>
+<p>Тогда конкретная мера лежит в <code>axes.rows.items[].measureFieldId</code> или в <code>axes.rows.totalRows.items[].measureFieldId</code>.</p>
+<p><code>__measure__</code> не является полем датасета. Это только визуальный уровень, который показывает, где в таблице расположены Measure Names.</p>
+<h3 id="4-3">4.3 Как читать значения ячеек</h3>
+<p><code>cells.items</code> содержит значения обычных строк:</p>
+<pre><code class="language-text">[rowIndex, columnIndex, value, cellFormatIndex?]</code></pre>
+<p>Расшифровка:</p>
+<pre><code class="language-text">rowIndex        -&gt; позиция строки в axes.rows.items
+columnIndex     -&gt; позиция колонки в axes.columns.items
+value           -&gt; значение ячейки
+cellFormatIndex -&gt; optional индекс визуального стиля в cells.cellFormats</code></pre>
+<p>Пример:</p>
+<pre><code class="language-text">[0, 9, 83, 1]</code></pre>
+<p>Означает:</p>
+<pre><code class="language-text">строка  = axes.rows.items[0]
+колонка = axes.columns.items[9]
+значение = 83
+стиль = cells.cellFormats[1]</code></pre>
+<p><code>cells.totalRowItems</code> читается так же, но первый индекс указывает не на <code>axes.rows.items</code>, а на <code>axes.rows.totalRows.items</code>:</p>
+<pre><code class="language-text">[totalRowIndex, columnIndex, value, cellFormatIndex?]</code></pre>
+<p>Пример:</p>
+<pre><code class="language-text">[0, 36, 10318]</code></pre>
+<p>Означает:</p>
+<pre><code class="language-text">итоговая строка = axes.rows.totalRows.items[0]
+колонка = axes.columns.items[36]
+значение = 10318</code></pre>
+<h3 id="4-4">4.4 Типовой порядок отрисовки</h3>
+<ol>
+<li>Взять <code>axes.columns.items</code> и нарисовать заголовки колонок из <code>headers</code>.</li>
+<li>Взять <code>axes.rows.items</code> и нарисовать обычные строки в порядке массива.</li>
+<li>Для каждой пары <code>rowIndex + columnIndex</code> найти значение в <code>cells.items</code>.</li>
+<li>Если значения нет, нарисовать <code>missingPolicy.renderAs</code>; если <code>missingPolicy</code> не пришел, использовать пустую строку.</li>
+<li>Отдельно нарисовать <code>axes.rows.totalRows.items</code> в позиции <code>axes.rows.totalRows.position</code>.</li>
+<li>Для итоговых строк брать значения из <code>cells.totalRowItems</code>.</li>
+</ol>
+<p>Для быстрого доступа frontend может один раз построить внутренний lookup:</p>
+<pre><code class="language-text">regularCells[&quot;rowIndex:columnIndex&quot;] = {value, cellFormatIndex?}
+totalRowCells[&quot;totalRowIndex:columnIndex&quot;] = {value, cellFormatIndex?}</code></pre>
+<p>Это внутренняя оптимизация frontend, а не отдельная часть контракта.</p>
+<h3 id="4-5">4.5 Формат числа и стиль ячейки</h3>
+<p>Числовой формат значения frontend берет из настроек виджета по <code>measureFieldId</code>.</p>
+<p>Где взять <code>measureFieldId</code>:</p>
+<pre><code class="language-text">если меры в колонках -&gt; axes.columns.items[columnIndex].measureFieldId
+если меры в строках  -&gt; axes.rows.items[rowIndex].measureFieldId
+если это total row при мерах в строках -&gt; axes.rows.totalRows.items[totalRowIndex].measureFieldId</code></pre>
+<p><code>cells.cellFormats</code> отвечает только за визуальный стиль ячейки: цвет фона, цвет текста и похожие UI-свойства. Он не меняет precision, scale, type и другие параметры числового формата.</p>
+<h3 id="4-6">4.6 Что не использовать как стабильный адрес данных</h3>
+<p><code>rowIndex</code>, <code>totalRowIndex</code> и <code>columnIndex</code> из <code>cells</code> действуют только внутри текущего response. Это позиции элементов в текущих массивах <code>axes.rows.items</code>, <code>axes.rows.totalRows.items</code> и <code>axes.columns.items</code>.</p>
+<p>После сортировки, пагинации, expand/collapse или изменения структуры pivot порядок массивов может стать другим. Поэтому для следующего request frontend не отправляет <code>rowIndex</code> или <code>columnIndex</code> как адрес строки/колонки.</p>
+<p>Пример: до сортировки backend вернул строки в таком порядке:</p>
+<pre><code class="language-jsonc">&quot;axes&quot;: {
+  &quot;rows&quot;: {
+    &quot;items&quot;: [
+      {&quot;memberPath&quot;: [0], &quot;headers&quot;: [&quot;Zagreb&quot;]},
+      {&quot;memberPath&quot;: [1], &quot;headers&quot;: [&quot;Durham&quot;]},
+      {&quot;memberPath&quot;: [2], &quot;headers&quot;: [&quot;Berlin&quot;]}
+    ]
+  }
+}</code></pre>
+<p>В этом response <code>Berlin</code> находится в <code>axes.rows.items[2]</code>, то есть его текущий <code>rowIndex=2</code>.</p>
+<p>После сортировки backend может вернуть тот же <code>Berlin</code> уже первым:</p>
+<pre><code class="language-jsonc">&quot;axes&quot;: {
+  &quot;rows&quot;: {
+    &quot;items&quot;: [
+      {&quot;memberPath&quot;: [2], &quot;headers&quot;: [&quot;Berlin&quot;]},
+      {&quot;memberPath&quot;: [0], &quot;headers&quot;: [&quot;Zagreb&quot;]},
+      {&quot;memberPath&quot;: [1], &quot;headers&quot;: [&quot;Durham&quot;]}
+    ]
+  }
+}</code></pre>
+<p>Теперь <code>Berlin</code> находится в <code>axes.rows.items[0]</code>, то есть его текущий <code>rowIndex=0</code>.</p>
+<p><code>rowIndex</code> изменился, а <code>memberPath</code> остался тем же: <code>[2]</code>. Поэтому при expand/collapse frontend отправляет не <code>rowIndex</code>, а <code>memberPath</code> строки, по которой кликнул пользователь:</p>
+<pre><code class="language-jsonc">&quot;expand&quot;: {
+  &quot;openPaths&quot;: [[2]]
+}</code></pre>
+<p>Это означает: раскрыть строку с <code>memberPath:[2]</code>, а не раскрыть третью строку на экране.</p>
+<h2 id="5-pagination-ui">5. Pagination и UI-действия</h2>
+<p>В MVP нет отдельных коротких action-request и нет delta response. Любое UI-действие отправляется тем же полным shape request: frontend меняет нужный блок внутри <code>query.pivot</code>, а backend возвращает полный response текущего состояния pivot.</p>
+<h3 id="5-1-request">5.1 Что меняется в request</h3>
+<div class="table-wrap"><table><thead><tr><th>UI-действие</th><th>Что меняется в <code>query.pivot</code></th><th>Что возвращает backend</th></tr></thead><tbody><tr><td>Переход на страницу</td><td><code>pagination.pageIndex</code></td><td>Полный response для выбранной страницы строк.</td></tr><tr><td>Изменение размера страницы</td><td><code>pagination.pageSize</code></td><td>Полный response с новым размером страницы строк.</td></tr><tr><td>Отключение пагинации</td><td>Удалить блок <code>pagination</code></td><td>Все visible rows до защитного лимита <code>maxRowsTotal</code>.</td></tr><tr><td>Expand/collapse строки</td><td><code>expand.openPaths</code> / <code>expand.collapsedPaths</code></td><td>Полный response с новым набором visible rows.</td></tr><tr><td>Member sort</td><td><code>memberSort</code></td><td>Полный response с новым порядком members в строках/колонках.</td></tr><tr><td>Conditional formatting</td><td><code>formatting.rules</code></td><td>Полный response с <code>cellFormatIndex</code> у подходящих ячеек.</td></tr><tr><td>Изменение структуры pivot</td><td><code>rows</code>, <code>columns</code>, <code>measures</code>, <code>measurePlacement</code>, <code>totals</code>, <code>rowMode</code></td><td>Полный response с новым <code>axes</code> и <code>cells</code>.</td></tr></tbody></table></div>
+<h3 id="5-2-pagination">5.2 Pagination</h3>
+<p>Если пагинация включена, frontend отправляет блок <code>pagination</code>:</p>
+<pre><code class="language-jsonc">&quot;pagination&quot;: {
+  &quot;enabled&quot;: true,
+  &quot;pageIndex&quot;: 0,
+  &quot;pageSize&quot;: 500
+}</code></pre>
+<p>Допустимые значения <code>pageSize</code>: <code>20</code>, <code>50</code>, <code>100</code>, <code>200</code>, <code>500</code>.</p>
+<p>Backend возвращает одну страницу строк и только один pagination-признак в response:</p>
+<pre><code class="language-jsonc">&quot;page&quot;: {
+  &quot;hasNextPage&quot;: false
+}</code></pre>
+<p><code>pageIndex</code>, <code>pageSize</code> и <code>enabled</code> frontend уже знает из request. Количество пришедших строк frontend считает сам как <code>axes.rows.items.length</code>.</p>
+<p>Если пагинация не нужна, frontend не отправляет блок <code>pagination</code> вообще:</p>
+<pre><code class="language-jsonc">// query.pivot.pagination отсутствует</code></pre>
+<p>В этом случае backend возвращает все visible rows до default защитного лимита <code>maxRowsTotal=100000</code>. Если строк больше лимита, backend возвращает первые <code>100000</code> строк и добавляет <code>limits</code>:</p>
+<pre><code class="language-jsonc">&quot;limits&quot;: {
+  &quot;truncated&quot;: true,
+  &quot;reason&quot;: &quot;too_many_visible_rows&quot;,
+  &quot;maxRowsTotal&quot;: 100000
+}</code></pre>
+<p>Scroll внутри уже загруженной страницы остается локальным scroll-ом frontend. Новый backend-запрос нужен только при переходе на другую страницу или изменении <code>pageSize</code>.</p>
+<h3 id="5-3-expand-collapse">5.3 Expand/collapse</h3>
+<p>Expand/collapse используется только при <code>rowMode:&quot;tree&quot;</code>.</p>
+<p>Frontend не отправляет <code>rowIndex</code>. Для раскрытия или сворачивания он берет <code>memberPath</code> из той строки, по которой кликнул пользователь.</p>
+<p>Пример: backend вернул строку Berlin:</p>
+<pre><code class="language-jsonc">{&quot;memberPath&quot;: [2], &quot;kind&quot;: &quot;subtotal&quot;, &quot;isCollapsed&quot;: true, &quot;level&quot;: 1, &quot;headers&quot;: [&quot;Berlin&quot;, null]}</code></pre>
+<p>Пользователь нажал <code>+ Berlin</code>. Frontend отправляет:</p>
+<pre><code class="language-jsonc">&quot;expand&quot;: {
+  &quot;openPaths&quot;: [[2]],
+  &quot;collapsedPaths&quot;: [],
+  &quot;defaultRowLevels&quot;: 1,
+  &quot;defaultColumnLevels&quot;: 2
+}</code></pre>
+<p><code>[2]</code> здесь означает не номер строки на экране, а <code>memberPath</code> строки Berlin.</p>
+<p>Если строки раскрыты по умолчанию до уровня <code>city</code>, но один город нужно свернуть вручную, frontend отправляет исключение в <code>collapsedPaths</code>:</p>
+<pre><code class="language-jsonc">&quot;expand&quot;: {
+  &quot;openPaths&quot;: [],
+  &quot;collapsedPaths&quot;: [[42]],
+  &quot;defaultRowLevels&quot;: 2,
+  &quot;defaultColumnLevels&quot;: 2
+}</code></pre>
+<p>Здесь <code>[[42]]</code> означает: свернуть memberPath <code>[42]</code>, например Washington, если <code>dictionaries[&quot;3000015804&quot;][42] = &quot;Washington&quot;</code>.</p>
+<p>При <code>rowMode:&quot;flat&quot;</code> раскрытия нет, поэтому блок <code>expand</code> можно не отправлять.</p>
+<h2 id="6-conditional-formatting">6. Conditional formatting ячеек</h2>
+<p>Conditional formatting в этом контракте отвечает только за визуальный стиль ячейки: цвет фона, цвет текста и похожие UI-свойства. Это не числовой формат значения.</p>
+<p>Frontend отправляет правила в <code>query.pivot.formatting.rules</code>. Backend применяет правила и возвращает уже готовый результат: <code>cellFormatIndex</code> в нужных координатах <code>cells.items</code> / <code>cells.totalRowItems</code> и список стилей в <code>cells.cellFormats</code>.</p>
+<h3 id="6-1">6.1 Что означает правило</h3>
+<pre><code class="language-jsonc">{
+  &quot;target&quot;: {&quot;measureFieldId&quot;: &quot;3000015797&quot;},
+  &quot;condition&quot;: {
+    &quot;measureFieldId&quot;: &quot;3000016090&quot;,
+    &quot;operator&quot;: &quot;range&quot;,
+    &quot;gte&quot;: 1,
+    &quot;lt&quot;: 2
+  },
+  &quot;style&quot;: {&quot;backgroundColor&quot;: &quot;green&quot;}
+}</code></pre>
+<p>Расшифровка:</p>
+<pre><code class="language-text">target.measureFieldId = &quot;3000015797&quot;
+  красим ячейки меры sales
+
+condition.measureFieldId = &quot;3000016090&quot;
+  условие проверяем по мере sales_gt_3300
+
+operator/range/gte/lt
+  стиль применяется, если значение sales_gt_3300 в той же pivot-координате попало в диапазон [1, 2)
+
+style
+  визуальный стиль, который backend положит в cells.cellFormats</code></pre>
+<p><code>condition.measureFieldId</code> может указывать на видимую меру или на hidden CF-measure.</p>
+<p>Hidden CF-measure передается в <code>measures</code>, но не отображается в pivot:</p>
+<pre><code class="language-jsonc">{
+  &quot;fieldId&quot;: &quot;3000016090&quot;,
+  &quot;field&quot;: &quot;sales_gt_3300&quot;,
+  &quot;aggregateFunc&quot;: &quot;formula&quot;,
+  &quot;formula&quot;: &quot;IF SUM([sales]) &gt; 33 THEN 1 ELSE NULL END&quot;,
+  &quot;visible&quot;: false,
+  &quot;usage&quot;: &quot;conditionalFormatting&quot;
+}</code></pre>
+<p>Такая мера нужна backend-у только для проверки условия. Она не создает строку/колонку в <code>axes</code> и не возвращается как обычное значение в <code>cells.items</code>.</p>
+<h3 id="6-2-request">6.2 Актуальный пример request</h3>
+<p>В этом примере frontend красит ячейки <code>sales</code> по значениям hidden CF-measure <code>sales_gt_3300</code>.</p>
+<pre><code class="language-jsonc">&quot;formatting&quot;: {
+  &quot;rules&quot;: [
+    {
+      &quot;target&quot;: {&quot;measureFieldId&quot;: &quot;3000015797&quot;},
+      &quot;condition&quot;: {
+        &quot;measureFieldId&quot;: &quot;3000016090&quot;,
+        &quot;operator&quot;: &quot;range&quot;,
+        &quot;gte&quot;: 0,
+        &quot;lt&quot;: 1
+      },
+      &quot;style&quot;: {&quot;backgroundColor&quot;: &quot;red&quot;}
+    },
+    {
+      &quot;target&quot;: {&quot;measureFieldId&quot;: &quot;3000015797&quot;},
+      &quot;condition&quot;: {
+        &quot;measureFieldId&quot;: &quot;3000016090&quot;,
+        &quot;operator&quot;: &quot;range&quot;,
+        &quot;gte&quot;: 1,
+        &quot;lt&quot;: 2
+      },
+      &quot;style&quot;: {&quot;backgroundColor&quot;: &quot;green&quot;}
+    },
+    {
+      &quot;target&quot;: {&quot;measureFieldId&quot;: &quot;3000015797&quot;},
+      &quot;condition&quot;: {
+        &quot;measureFieldId&quot;: &quot;3000016090&quot;,
+        &quot;operator&quot;: &quot;gte&quot;,
+        &quot;value&quot;: 2
+      },
+      &quot;style&quot;: {&quot;backgroundColor&quot;: &quot;blue&quot;}
+    }
+  ]
+}</code></pre>
+<p>Правила проверяются сверху вниз. Если подошло несколько правил, backend применяет первое подходящее правило.</p>
+<p>Если значение <code>condition.measureFieldId</code> равно <code>NULL</code> или не попало ни в одно правило, <code>cellFormatIndex</code> для target-ячейки не ставится.</p>
+<h3 id="6-3-backend">6.3 Как backend применяет правила</h3>
+<p>Для каждой ячейки целевой меры backend делает одно и то же:</p>
+<pre><code class="language-text">1. Берет target-ячейку, например sales в координате rowIndex=0, columnIndex=9.
+2. В той же pivot-координате считает condition-меру, например sales_gt_3300.
+3. Проверяет formatting.rules сверху вниз.
+4. Если правило подошло, кладет style в cells.cellFormats.
+5. В target-ячейку добавляет четвертый элемент: cellFormatIndex.</code></pre>
+<p>Важно: <code>cellFormatIndex</code> ставится именно на target-ячейку. Значение hidden CF-measure в response не возвращается.</p>
+<h3 id="6-4-response">6.4 Как выглядит response</h3>
+<pre><code class="language-jsonc">&quot;cells&quot;: {
+  &quot;encoding&quot;: &quot;coordinateList&quot;,
+  &quot;valueFormat&quot;: &quot;rowIndex,columnIndex,value,cellFormatIndex?&quot;,
+  &quot;cellFormats&quot;: [
+    {&quot;backgroundColor&quot;: &quot;red&quot;},
+    {&quot;backgroundColor&quot;: &quot;green&quot;},
+    {&quot;backgroundColor&quot;: &quot;blue&quot;}
+  ],
+  &quot;items&quot;: [
+    [0, 9, 83, 1]
+  ]
+}</code></pre>
+<p>Расшифровка <code>[0, 9, 83, 1]</code>:</p>
+<pre><code class="language-text">0  -&gt; rowIndex, строка axes.rows.items[0]
+9  -&gt; columnIndex, колонка axes.columns.items[9]
+83 -&gt; значение target-меры sales
+1  -&gt; cellFormatIndex, применить cells.cellFormats[1] = {&quot;backgroundColor&quot;:&quot;green&quot;}</code></pre>
+<p>Backend не возвращает рядом значение <code>sales_gt_3300</code>. Он уже использовал его для выбора стиля.</p>
+<p>Если conditional formatting сработал на итоговой строке, формат указывается так же четвертым элементом, но в <code>cells.totalRowItems</code>:</p>
+<pre><code class="language-jsonc">&quot;totalRowItems&quot;: [
+  [0, 36, 10318, 2]
+]</code></pre>
+<p>Здесь <code>2</code> означает применить <code>cells.cellFormats[2]</code> к ячейке итоговой строки.</p>
+<h2 id="7-backend-guarantees">7. Backend guarantees</h2>
+<p>Этот раздел фиксирует обязательства backend по response. Детали cache и внутреннего способа расчета описываются отдельно.</p>
+<h3 id="7-1-shape-response">7.1 Общий shape response</h3>
+<ul>
+<li>Backend всегда возвращает полный response текущего состояния pivot: <code>fieldCatalog</code>, <code>measureCatalog</code>, <code>dictionaries</code>, <code>axes</code>, <code>cells</code>, optional <code>missingPolicy</code> и optional <code>limits</code>.</li>
+<li>Delta/patch response в MVP нет.</li>
+<li>Все <code>fieldId</code> / <code>measureFieldId</code> в response возвращаются строками.</li>
+<li><code>fieldCatalog</code> и <code>measureCatalog</code> остаются легкими справочниками для читаемости/debug, без формул, агрегатов и числовых форматов.</li>
+</ul>
+<h3 id="7-2-cells">7.2 Порядок строк, колонок и cells</h3>
+<ul>
+<li><code>axes.rows.items</code> возвращается в финальном порядке отрисовки: уже с учетом <code>rowMode</code>, expand/collapse, сортировок и pagination.</li>
+<li><code>axes.rows.totalRows.items</code> возвращается отдельно от обычных строк.</li>
+<li><code>axes.columns.items</code> возвращается в финальном порядке отрисовки колонок.</li>
+<li><code>cells.items[*][0]</code> указывает на позицию в <code>axes.rows.items</code> текущего response.</li>
+<li><code>cells.items[*][1]</code> указывает на позицию в <code>axes.columns.items</code> текущего response.</li>
+<li><code>cells.totalRowItems[*][0]</code> указывает на позицию в <code>axes.rows.totalRows.items</code> текущего response.</li>
+<li><code>cells.totalRowItems[*][1]</code> указывает на позицию в <code>axes.columns.items</code> текущего response.</li>
+<li>Если в ячейке есть <code>cellFormatIndex</code>, он должен указывать на существующий элемент <code>cells.cellFormats</code>.</li>
+<li>Пустые ячейки не передаются; frontend отображает их через <code>missingPolicy</code>.</li>
+</ul>
+<h3 id="7-3-pagination-limits">7.3 Pagination и limits</h3>
+<ul>
+<li>Если <code>query.pivot.pagination</code> передан, backend возвращает только строки запрошенной страницы.</li>
+<li>В response при pagination backend возвращает <code>axes.rows.page.hasNextPage</code>.</li>
+<li>Backend не обязан возвращать точный <code>totalVisibleRows</code>.</li>
+<li>Допустимые <code>pageSize</code>: <code>20</code>, <code>50</code>, <code>100</code>, <code>200</code>, <code>500</code>. Другие значения backend должен отклонить или нормализовать по правилу продукта.</li>
+<li>Если <code>query.pivot.pagination</code> отсутствует, backend возвращает visible rows до default лимита <code>maxRowsTotal=100000</code>.</li>
+<li>Если visible rows больше лимита, backend возвращает <code>limits.truncated:true</code>.</li>
+</ul>
+<h3 id="7-4">7.4 Итоги и меры</h3>
+<ul>
+<li>Row grand total <code>level=0</code> возвращается в <code>axes.rows.totalRows.items</code>, а значения — в <code>cells.totalRowItems</code>.</li>
+<li>Row subtotals возвращаются как строки <code>kind:&quot;subtotal&quot;</code> внутри <code>axes.rows.items</code>.</li>
+<li>В Power BI-like tree режиме backend не создает отдельную дублирующую total-строку для раскрытой группы: subtotal-строка самой группы содержит ее итоговые значения.</li>
+<li>Column subtotals и column grand total возвращаются как элементы <code>axes.columns.items</code> с <code>kind:&quot;subtotal&quot;</code> или <code>kind:&quot;grandTotal&quot;</code>.</li>
+<li>Пересечения row totals x column totals считаются backend-ом и возвращаются в <code>cells.totalRowItems</code>.</li>
+<li>Неаддитивные меры backend считает заново на каждом уровне агрегации, а не суммирует из дочерних строк.</li>
+<li><code>__measure__</code> не участвует в агрегации как поле датасета; это только визуальный уровень для Measure Names.</li>
+</ul>
+<h3 id="7-5-conditional-formatting">7.5 Conditional formatting</h3>
+<ul>
+<li>Backend применяет <code>formatting.rules</code> сам и возвращает результат через <code>cellFormatIndex</code>.</li>
+<li>Hidden CF-measures с <code>visible:false</code> используются для проверки условий, но не создают visual row/column item и не возвращаются как обычные значения в <code>cells.items</code>.</li>
+<li><code>cells.cellFormats</code> описывает только визуальный стиль ячейки и не меняет числовой формат значения.</li>
+</ul>
+<h2 id="8-backend-aggregation-cache">8. Backend aggregation cache справочно</h2>
+<p>Cache агрегатов — внутренняя backend-оптимизация. Она не меняет request/response contract.</p>
+<p>Frontend:</p>
+<ul>
+<li>не передает cache key;</li>
+<li>не получает cache hit/miss в response;</li>
+<li>не должен зависеть от того, был cache использован или нет.</li>
+</ul>
+<p>Backend сам решает, что кешировать. Рекомендуемый принцип: кешировать не готовый JSON response, а посчитанные агрегаты, которые можно переиспользовать при pagination, expand/collapse, totals/subtotals и сортировках.</p>
+<p>Минимально полезные агрегаты для cache:</p>
+<div class="table-wrap"><table><thead><tr><th>Что кешировать</th><th>Для чего используется</th></tr></thead><tbody><tr><td>Grand total по строкам</td><td><code>axes.rows.totalRows.items</code> и <code>cells.totalRowItems</code>.</td></tr><tr><td>Subtotal по верхнему row level, например <code>city</code></td><td>Строки <code>kind:&quot;subtotal&quot;</code>: <code>+ Berlin</code>, <code>- Berlin</code>, <code>Zagreb</code> и т.д.</td></tr><tr><td>Detail-агрегаты раскрытых веток, например <code>city + ggroup</code></td><td>Дочерние строки раскрытого города: <code>Berlin / Apparel</code>, <code>Berlin / Footwear</code>.</td></tr><tr><td>Column totals/subtotals</td><td>Колонки <code>kind:&quot;subtotal&quot;</code> и <code>kind:&quot;grandTotal&quot;</code>.</td></tr></tbody></table></div>
+<p>Cache key backend строит сам из данных, которые влияют на результат: источник данных, revision датасета, фильтры, rows/columns, measures, totals, сортировки и параметры pivot.</p>
+<p>В <code>getDataModel</code> response cache-диагностику не возвращаем. Для отладки backend может писать cache hit/miss в логи или trace, но frontend этот trace не использует для отрисовки.</p>
+<h2 id="9-mvp">9. MVP и отложенные расширения</h2>
+<h3 id="9-1-mvp">9.1 Что входит в MVP</h3>
+<p>В MVP фиксируем один простой принцип: frontend всегда отправляет полный <code>query.pivot</code>, backend всегда возвращает полный response текущего состояния pivot.</p>
+<p>Входит в MVP:</p>
+<ul>
+<li><code>resultFormat:&quot;getdatamodel_v2&quot;</code>;</li>
+<li>один request shape для первой загрузки, pagination, expand/collapse, сортировок и conditional formatting;</li>
+<li>один response shape: <code>fieldCatalog</code>, <code>measureCatalog</code>, <code>dictionaries</code>, <code>axes</code>, <code>cells</code>, optional <code>missingPolicy</code>, optional <code>limits</code>;</li>
+<li><code>rowMode:&quot;tree&quot;</code> и <code>rowMode:&quot;flat&quot;</code>;</li>
+<li>pagination через <code>pagination.pageIndex/pageSize</code>;</li>
+<li>режим без пагинации: блок <code>pagination</code> отсутствует, backend применяет default <code>maxRowsTotal=100000</code>;</li>
+<li>row/column axes через <code>axes.rows.items</code>, <code>axes.rows.totalRows.items</code>, <code>axes.columns.items</code>;</li>
+<li>sparse cells через <code>cells.items</code> и <code>cells.totalRowItems</code>;</li>
+<li>визуальные стили ячеек через <code>cells.cellFormats</code> и <code>cellFormatIndex</code>;</li>
+<li>row totals, column totals и пересечения row totals x column totals;</li>
+<li>member sort через <code>memberSort.sortByFieldId</code>;</li>
+<li>non-additive formula measures;</li>
+<li>hidden CF-measures через <code>measures[].visible:false</code>;</li>
+<li>conditional formatting через <code>formatting.rules</code>;</li>
+<li>backend aggregation cache как внутренняя оптимизация.</li>
+</ul>
+<h3 id="9-2">9.2 Что откладываем</h3>
+<p>Откладываем:</p>
+<ul>
+<li><code>delta response</code>;</li>
+<li>настройку положения row subtotals сверху/снизу для <code>level&gt;0</code>.</li>
+</ul>
+<p>Настройка положения row subtotals нужна, чтобы поддержать Power BI-like режимы:</p>
+<pre><code class="language-text">Сверху:
+  Cambridge subtotal
+    Apparel
+    Footwear
+
+Снизу:
+    Apparel
+    Footwear
+  Cambridge subtotal</code></pre>
+<p>В MVP эту настройку не добавляем в request. Положение подытогов остается фиксированным текущим поведением контракта.</p>
+<p><code>delta response</code> — это режим, где backend возвращает не полный response текущего состояния pivot, а patch относительно предыдущего response.</p>
+<p>Пример смысла:</p>
+<pre><code class="language-text">Пользователь раскрыл Berlin.
+
+MVP:
+  backend возвращает полный новый response с новым axes.rows.items и cells.items.
+
+Delta response:
+  backend вернул бы только изменения: заменить строку Berlin, вставить дочерние строки,
+  добавить/заменить ячейки для этих строк.</code></pre>
+<p>Почему откладываем:</p>
+<ul>
+<li>frontend должен хранить предыдущий response как base state;</li>
+<li>backend должен выдавать <code>baseResponseId</code> и patch operations;</li>
+<li>frontend должен применять patch строго в правильном порядке;</li>
+<li>легко получить рассинхронизацию между <code>axes.rows.items</code> и <code>cells.items</code>;</li>
+<li>сложнее отлаживать HAR/logs, потому что один response уже не содержит всю таблицу текущего состояния.</li>
+</ul>
+<p>Для MVP это лишнее усложнение. Каждый page/sort/expand request возвращает полный response текущего состояния pivot.</p>
+</main>
+</body>
+</html>
